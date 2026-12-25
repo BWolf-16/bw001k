@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!-- © 2026 BWolf. All rights reserved. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BW001K settings</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#1b1f24">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#15181c);--panel:light-dark(#fff,#1f242a);--ink:light-dark(#1b2026,#e8ebee);--dim:light-dark(#5a636d,#9aa4ae);--line:light-dark(#d3d8dd,#363d45);--case:light-dark(#c9ced4,#0d0f12);--cap:light-dark(#fbfbfa,#2b3138);--acc:light-dark(#0b6e63,#4cc9b6);--on:light-dark(#fff,#0b1f1c);--bad:light-dark(#b3261e,#ff9a8f)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 4px}
+.state{color:var(--dim)}.state.bad,.bad{color:var(--bad)}.grow{flex:1}
+button,select,input{font:inherit;color:inherit}button,select,input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;min-height:36px}button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.main,button:not(.key)[aria-pressed=true],[role=tab][aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+#scroll{overflow-x:auto}#board{position:relative;min-width:680px;aspect-ratio:16.3/6.55;background:var(--case);border-radius:10px;container-type:inline-size;touch-action:manipulation}
+.key{position:absolute;padding:.4cqw .5cqw;min-height:0;border-radius:.5cqw;background:var(--cap);border:1px solid var(--line);text-align:left;font-size:1.25cqw;line-height:1.2;overflow:hidden;white-space:nowrap}
+.key small{display:block;font-size:1.02cqw;color:var(--dim)}.key.sel{outline:.28cqw solid var(--acc);outline-offset:0}.key.down{background:var(--acc);color:var(--on)}.key.down small{color:inherit}
+.key i{position:absolute;left:0;bottom:0;height:.45cqw;background:var(--acc);width:0}.key b{position:absolute;right:.4cqw;bottom:.75cqw;width:1.5cqw;height:.75cqw;border-radius:.2cqw;border:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0;align-items:center}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}p{margin:0 0 12px;max-width:68ch;color:var(--dim)}
+.row{display:grid;grid-template-columns:minmax(130px,190px) minmax(120px,1fr) 74px;gap:12px;align-items:center;margin:10px 0;max-width:640px}.row input[type=range]{width:100%;accent-color:var(--acc)}.row output{text-align:right;font-variant-numeric:tabular-nums}
+label.chk{display:inline-flex;gap:8px;align-items:center;min-height:36px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}input[type=color]{width:64px;height:36px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.codes{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 14px}.codes button{min-width:40px;padding:4px 8px}
+.slot{border-top:1px solid var(--line);padding:12px 0}.slot .bar{margin:6px 0}table{border-collapse:collapse}td,th{padding:4px 8px 4px 0;text-align:left;font-weight:400}th{color:var(--dim)}
+#start{max-width:620px;margin:8vh auto}#start .bar{margin:18px 0}
+@media(max-width:560px){.row{grid-template-columns:1fr 66px}.row label{grid-column:1/3}}
+</style></head><body><main>
+<header><h1 id="name">BW001K settings</h1><span id="state" class="state" role="status"></span><span class="grow"></span><span id="top" class="seg" hidden><span id="prof" class="seg" role="group" aria-label="Profile"></span><button id="leave">Disconnect</button></span></header>
+<div id="start"><h2>Connect your keyboard</h2><p>Plug it in by cable, or use the wireless dongle. Settings are stored in the keyboard itself, so they work on any PC, even without this page.</p><p id="nohid" class="bad" hidden>This browser can't talk to keyboards. Open this page in Chrome or Edge on a computer.</p><div class="bar"><button id="connect" class="main">Connect keyboard</button><button id="install" hidden>Install as desktop app</button></div><p id="err" class="bad" role="alert"></p></div>
+<div id="app" hidden><div id="scroll"><div id="board"></div></div>
+<div class="bar"><span class="seg" id="pick"></span><span class="state" id="count"></span><span class="grow"></span><span class="seg" role="tablist" id="tabs"></span></div><section id="panel" role="tabpanel"></section></div>
+<footer class="state" style="text-align:center;margin-top:24px">© 2026 BWolf. All rights reserved.</footer></main><script type="module">
+const _0=[["ESC", 0, 0, 1, 1, 0], ["F1", 1.25, 0, 1, 1, 1], ["F2", 2.25, 0, 1, 1, 2], ["F3", 3.25, 0, 1, 1, 3], ["F4", 4.25, 0, 1, 1, 4], ["F5", 5.5, 0, 1, 1, 5], ["F6", 6.5, 0, 1, 1, 6], ["F7", 7.5, 0, 1, 1, 7], ["F8", 8.5, 0, 1, 1, 8], ["F9", 9.75, 0, 1, 1, 9], ["F10", 10.75, 0, 1, 1, 10], ["F11", 11.75, 0, 1, 1, 11], ["F12", 12.75, 0, 1, 1, 12], ["DEL", 13.75, 0, 1, 1, 13], ["GRAVE", 0, 1.25, 1, 1, 28], ["1", 1, 1.25, 1, 1, 27], ["2", 2, 1.25, 1, 1, 26], ["3", 3, 1.25, 1, 1, 25], ["4", 4, 1.25, 1, 1, 24], ["5", 5, 1.25, 1, 1, 23], ["6", 6, 1.25, 1, 1, 22], ["7", 7, 1.25, 1, 1, 21], ["8", 8, 1.25, 1, 1, 20], ["9", 9, 1.25, 1, 1, 19], ["0", 10, 1.25, 1, 1, 18], ["MINUS", 11, 1.25, 1, 1, 17], ["EQUAL", 12, 1.25, 1, 1, 16], ["BSPC", 13, 1.25, 2, 1, 15], ["HOME", 15, 1.25, 1, 1, 14], ["TAB", 0, 2.25, 1.5, 1, 29], ["Q", 1.5, 2.25, 1, 1, 30], ["W", 2.5, 2.25, 1, 1, 31], ["E", 3.5, 2.25, 1, 1, 32], ["R", 4.5, 2.25, 1, 1, 33], ["T", 5.5, 2.25, 1, 1, 34], ["Y", 6.5, 2.25, 1, 1, 35], ["U", 7.5, 2.25, 1, 1, 36], ["I", 8.5, 2.25, 1, 1, 37], ["O", 9.5, 2.25, 1, 1, 38], ["P", 10.5, 2.25, 1, 1, 39], ["LBRC", 11.5, 2.25, 1, 1, 40], ["RBRC", 12.5, 2.25, 1, 1, 41], ["ENT", 13.75, 2.25, 1.25, 2, 42], ["PGUP", 15.0, 2.25, 1, 1, 43], ["CAPS", 0, 3.25, 1.75, 1, 57], ["A", 1.75, 3.25, 1, 1, 56], ["S", 2.75, 3.25, 1, 1, 55], ["D", 3.75, 3.25, 1, 1, 54], ["F", 4.75, 3.25, 1, 1, 53], ["G", 5.75, 3.25, 1, 1, 52], ["H", 6.75, 3.25, 1, 1, 51], ["J", 7.75, 3.25, 1, 1, 50], ["K", 8.75, 3.25, 1, 1, 49], ["L", 9.75, 3.25, 1, 1, 48], ["SCLN", 10.75, 3.25, 1, 1, 47], ["QUOT", 11.75, 3.25, 1, 1, 46], ["NUHS", 12.75, 3.25, 1, 1, 45], ["PGDN", 15.0, 3.25, 1, 1, 44], ["LSFT", 0, 4.25, 1.25, 1, 58], ["NUBS", 1.25, 4.25, 1, 1, 59], ["Z", 2.25, 4.25, 1, 1, 60], ["X", 3.25, 4.25, 1, 1, 61], ["C", 4.25, 4.25, 1, 1, 62], ["V", 5.25, 4.25, 1, 1, 63], ["B", 6.25, 4.25, 1, 1, 64], ["N", 7.25, 4.25, 1, 1, 65], ["M", 8.25, 4.25, 1, 1, 66], ["COMM", 9.25, 4.25, 1, 1, 67], ["DOT", 10.25, 4.25, 1, 1, 68], ["SLSH", 11.25, 4.25, 1, 1, 69], ["RSFT", 12.25, 4.25, 1.75, 1, 70], ["UP", 14.0, 4.25, 1, 1, 71], ["END", 15.0, 4.25, 1, 1, 72], ["LCTL", 0, 5.25, 1.25, 1, 82], ["LGUI", 1.25, 5.25, 1.25, 1, 81], ["LALT", 2.5, 5.25, 1.25, 1, 80], ["SPC", 3.75, 5.25, 6.25, 1, 79], ["RALT", 10.0, 5.25, 1, 1, 78], ["FN", 11.0, 5.25, 1, 1, 77], ["RCTL", 12.0, 5.25, 1, 1, 76], ["LEFT", 13.0, 5.25, 1, 1, 75], ["DOWN", 14.0, 5.25, 1, 1, 74], ["RGHT", 15.0, 5.25, 1, 1, 73]];
+const NK=83,NL=4,NP=4,NS=16,ST={SAVED:0,CHANGED:1,SAVING:2,FAILED:3};
+class _1 extends Error{constructor(status,cmd){super(['','The device refused this setting','The keyboard is not reachable','The dongle is busy'][status]||'No answer');this.status=status;this.cmd=cmd}}
+const _2=ms=>new Promise(r=>setTimeout(r,ms)),u16=(b,i)=>b[i]|b[i+1]<<8,w16=v=>[v&255,v>>8];
+class _3{
+constructor(t){this.t=t;this.chain=Promise.resolve();this.wait=null;t.onpacket=p=>{const w=this.wait;if(w&&p[0]===w.cmd){this.wait=null;clearTimeout(w.to);w.ok(p)}}}
+close(){const w=this.wait;this.wait=null;if(w){clearTimeout(w.to);w.no(new _1(9,w.cmd))}}
+cmd(bytes,own=false){const r=this.chain.then(()=>this.#run(bytes,own));this.chain=r.catch(()=>{});return r}
+async #run(bytes,own){const p=new Uint8Array(64);p.set(bytes);if(this.t.remote&&!own)p[0]|=0x80;
+for(let n=0;;n++){const a=await new Promise((ok,no)=>{this.wait={cmd:p[0],ok,no,to:setTimeout(()=>{this.wait=null;no(new _1(9,p[0]))},2500)};Promise.resolve(this.t.send(p)).catch(e=>{if(this.wait)clearTimeout(this.wait.to);this.wait=null;no(e)})});
+if(a[1]===3&&n<50){await _2(5);continue}if(a[1])throw new _1(a[1],bytes[0]);return a.slice(2)}}
+}
+async function _4(d,progress=()=>{}){
+const i=await d.cmd([0x20]);if(i[0]!==2||i[1]!==NK||i[2]!==NL||i[3]!==NP||i[4]!==NS)throw Error('This app does not match the firmware version. Update both.');
+const m={active:i[5],p:[]};
+for(let p=0;p<NP;p++){const q={key:[],map:[],slot:[],base:[],hit:[],fixed:[]};
+for(let a=0;a<NK;a+=8){const n=Math.min(8,NK-a),r=await d.cmd([0x22,p,a,n]);for(let k=0;k<n;k++){const b=7*k;q.key.push({act:u16(r,b),press:u16(r,b+2),rel:u16(r,b+4),cont:!!r[b+6]})}}
+for(let l=0;l<NL;l++){const v=[];for(let a=0;a<NK;a+=29){const n=Math.min(29,NK-a),r=await d.cmd([0x24,p,l,a,n]);for(let k=0;k<n;k++)v.push(u16(r,2*k))}q.map.push(v)}
+for(let s=0;s<NS;s++){const r=await d.cmd([0x26,p,s]);q.slot.push({type:r[0],key:r[1],key2:r[2],socd:r[3],code:[0,1,2,3].map(j=>u16(r,4+2*j)),dks:[...r.slice(12,16)],bottom:u16(r,16),tap:u16(r,18)})}
+q.debounce=(await d.cmd([0x2B,p]))[0];const e=await d.cmd([9,p]);q.fx={effect:e[0],bright:e[1],speed:e[2]};
+for(const[w,f]of[[0,'base'],[1,'hit']])for(let a=0;a<NK;a+=19){const n=Math.min(19,NK-a),r=await d.cmd([7,p,w,a,n]);for(let k=0;k<n;k++)q[f].push([...r.slice(3*k,3*k+3)])}
+const f=await d.cmd([10,p]);for(let k=0;k<NK;k++)q.fixed.push(f[k>>3]>>(k&7)&1);m.p.push(q);progress((p+1)/NP)}
+return m}
+async function _5(d){const i=await d.cmd([1],true),m={active:i[3],p:[]};for(let p=0;p<NP;p++){const e=await d.cmd([9,p],true),c=await d.cmd([7,p,0,0,1],true);m.p.push({fx:{effect:e[0],bright:e[1],speed:e[2]},base:[...c.slice(0,3)]})}return m}
+function _6(m,dirty){const out=[],g={};for(const s of dirty){const[a,...r]=s.split(':');const n=r.pop();(g[a+':'+r.join(':')]??=[]).push(+n)}
+for(const[k,v]of Object.entries(g)){v.sort((a,b)=>a-b);const[t,p,l]=k.split(':'),q=m.p[+p],max={k:8,m:29,b:19,h:19,f:83}[t]||1;
+for(let i=0;i<v.length;){let n=1;while(n<max&&v[i+n]===v[i]+n&&(t!=='f'||q.fixed[v[i]+n]===q.fixed[v[i]]))n++;const a=v[i],R=[...Array(n).keys()].map(j=>a+j);i+=n;
+out.push({k:[0x21,+p,a,n,...R.flatMap(x=>{const c=q?.key[x];return c?[...w16(c.act),...w16(c.press),...w16(c.rel),+c.cont]:[]})],m:[0x23,+p,+l,a,n,...R.flatMap(x=>w16(q?.map[+l]?.[x]??0))],
+b:[2,+p,0,a,n,...R.flatMap(x=>q?.base[x]??[])],h:[2,+p,1,a,n,...R.flatMap(x=>q?.hit[x]??[])],f:[4,+p,a,n,q?.fixed[a]],e:[3,+p,q?.fx.effect,q?.fx.bright,q?.fx.speed],d:[0x27,+p,q?.debounce],
+s:(s=>s&&[0x25,+p,a,s.type,s.key,s.key2,s.socd,...s.code.flatMap(w16),...s.dks,...w16(s.bottom),...w16(s.tap)])(q?.slot[a])}[t])}}
+return out}
+function _7(){const d=new Set();for(let p=0;p<NP;p++){for(let k=0;k<NK;k++){d.add(`k:${p}:${k}`);d.add(`b:${p}:${k}`);d.add(`h:${p}:${k}`);d.add(`f:${p}:${k}`);for(let l=0;l<NL;l++)d.add(`m:${p}:${l}:${k}`)}for(let s=0;s<NS;s++)d.add(`s:${p}:${s}`);d.add(`e:${p}:0`);d.add(`d:${p}:0`)}return d}
+async function _8(d,own=false){await d.cmd([0x2A],own);for(let i=0;i<100;i++){const s=(await d.cmd([0x2C],own))[0];if(s!==ST.SAVING)return s;await _2(50)}return ST.FAILED}
+async function _9(kb,dg,{wait=60000,ask=()=>{}}={}){const end=Date.now()+wait;
+for(let first=true;!(await dg.cmd([0x2F],true))[1];first=false){if(first)ask();if(Date.now()>end)throw Error('The button on the dongle was not pressed. Nothing was changed.');await _2(200)}
+const key=crypto.getRandomValues(new Uint8Array(16));await dg.cmd([0x2E,...key],true);
+try{await kb.cmd([0x2E,...key],true);for(let i=0;!(await kb.cmd([0x2F],true))[0];i++){if(i>30)throw Error();await _2(100)}}
+catch{throw Error('The dongle has a new key, but the keyboard did not store it. Pair again.')}finally{key.fill(0)}}
+async function power(d){try{const b=await d.cmd([0x30]);return{mv:u16(b,0),usb:!!(b[2]&1),charging:!!(b[2]&2),low:!!(b[2]&4)}}catch(e){if(e.status===1)return null;throw e}}
+const _a=[{usagePage:0xFF5A,usage:1},{usagePage:0xFF5A,usage:2}];
+async function _b(dev){if(!dev.opened)await dev.open();const usage=dev.collections.find(c=>c.usagePage===0xFF5A)?.usage;
+const t={dev,remote:usage===2,send:p=>dev.sendReport(0,p)};dev.oninputreport=e=>t.onpacket(new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength).slice());return t}
+const $=id=>document.getElementById(id),el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a))k.startsWith('on')?e.addEventListener(k.slice(2),v):k in e&&typeof v!=='string'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!=null));return e};
+const _c={ESC:'Esc',DEL:'Entf',GRAVE:'^',MINUS:'ß',EQUAL:'´',BSPC:'⌫',HOME:'Pos1',TAB:'Tab',Y:'Z',Z:'Y',LBRC:'Ü',RBRC:'+',PGUP:'Bild↑',CAPS:'Caps',SCLN:'Ö',QUOT:'Ä',NUHS:'#',PGDN:'Bild↓',LSFT:'Shift',NUBS:'<',COMM:',',DOT:'.',SLSH:'-',RSFT:'Shift',UP:'↑',END:'Ende',LCTL:'Strg',LGUI:'Win',LALT:'Alt',SPC:'Space',RALT:'AltGr',FN:'Fn',RCTL:'Strg',LEFT:'←',DOWN:'↓',RGHT:'→',ENT:'Enter'};
+const _d=_0.map(k=>_c[k[0]]||k[0]),LED=_0.map(k=>k[5]);
+const _e={0x28:'Enter',0x29:'Esc',0x2A:'⌫',0x2B:'Tab',0x2C:'Space',0x2D:'ß',0x2E:'´',0x2F:'Ü',0x30:'+',0x32:'#',0x33:'Ö',0x34:'Ä',0x35:'^',0x36:',',0x37:'.',0x38:'-',0x39:'Caps',0x46:'Druck',0x47:'Rollen',0x48:'Pause',0x49:'Einfg',0x4A:'Pos1',0x4B:'Bild↑',0x4C:'Entf',0x4D:'Ende',0x4E:'Bild↓',0x4F:'→',0x50:'←',0x51:'↓',0x52:'↑',0x53:'Num',0x54:'Num /',0x55:'Num *',0x56:'Num -',0x57:'Num +',0x58:'Num Enter',0x62:'Num 0',0x63:'Num ,',0x64:'<',0x65:'Menü',0xE0:'Strg L',0xE1:'Shift L',0xE2:'Alt',0xE3:'Win L',0xE4:'Strg R',0xE5:'Shift R',0xE6:'AltGr',0xE7:'Win R'};
+for(let i=0;i<26;i++)_e[4+i]='ABCDEFGHIJKLMNOPQRSTUVWXZY'[i];for(let i=0;i<10;i++)_e[0x1E+i]='1234567890'[i];for(let i=0;i<12;i++){_e[0x3A+i]='F'+(i+1);_e[0x68+i]='F'+(i+13)}for(let i=0;i<9;i++)_e[0x59+i]='Num '+(i+1);
+for(let i=1;i<4;i++)_e[0xF000+i]='Layer '+i;['Stick L ←','Stick L →','Stick L ↑','Stick L ↓','Trigger L','Trigger R','Stick R ←','Stick R →','Stick R ↑','Stick R ↓'].forEach((n,i)=>_e[0xE000+i]=n);
+const _f=c=>c?_e[c]||'0x'+c.toString(16):'none',rng=(a,b)=>[...Array(b-a+1).keys()].map(i=>a+i);
+const _g=[['Letters and numbers',[...rng(4,0x27)]],['Signs and editing',[0x35,0x2D,0x2E,0x2F,0x30,0x33,0x34,0x32,0x64,0x36,0x37,0x38,0x28,0x29,0x2A,0x2B,0x2C,0x39]],['Navigation',[...rng(0x46,0x52),0x65]],['Modifiers',rng(0xE0,0xE7)],['Function keys',[...rng(0x3A,0x45),...rng(0x68,0x73)]],['Number pad',rng(0x53,0x63)],['Layers, active while held',[0xF001,0xF002,0xF003]],['Analog gamepad',rng(0xE000,0xE009)]];
+const _h=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),unhex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),mm=v=>(v/100).toFixed(2)+' mm';
+let dev,tr,M,DG,tab='press',layer=0,which='base',sel=new Set(),dirty=new Set(),busy=false,saveT,liveT,live=[],keyEl=[];
+const pr=()=>M.p[M.active],say=(t,bad)=>{$('state').textContent=t;$('state').className='state'+(bad?' bad':'')};
+const _i={press:'Actuation',map:'Key assignment',light:'Lighting',adv:'Advanced keys',dev:'Device'};
+async function _j(t){tr=t;dev=new _3(t);$('err').textContent='';say('Reading settings…');
+try{M=await _4(dev,f=>say(`Reading settings… ${Math.round(f*100)} %`));DG=t.remote?await _5(dev):null}
+catch(e){say('');$('err').textContent=t.remote&&e.status===2?'The dongle works, but the keyboard is not reachable. Switch it on and try again.':e.message||String(e);tr=null;dev.close();return}
+dirty.clear();sel=new Set([31]);$('start').hidden=true;$('app').hidden=$('top').hidden=false;$('name').textContent=t.sim?'Virtual keyboard':t.remote?'Keyboard, via dongle':'Keyboard, by cable';
+const s=(await dev.cmd([0x2C]))[0];if(s===ST.CHANGED)_p();else _l(s);_s();_u();_13()}
+function _k(msg){clearTimeout(saveT);clearTimeout(liveT);if(dev)dev.close();tr=dev=null;live=[];$('app').hidden=$('top').hidden=true;$('start').hidden=false;$('name').textContent='BW001K settings';say('');$('err').textContent=msg||''}
+async function open(d){try{await _j(await _b(d))}catch(e){$('err').textContent='Could not open the keyboard. Close other programs that use it and try again. ('+e.message+')'}}
+const hid=navigator.hid;$('nohid').hidden=!!hid;$('connect').disabled=!hid;
+$('connect').onclick=async()=>{try{const[d]=await hid.requestDevice({filters:_a});if(d)await open(d);else $('err').textContent='No keyboard selected.'}catch(e){$('err').textContent=e.message}};
+if(hid){hid.addEventListener('disconnect',e=>{if(tr?.dev===e.device)_k('The keyboard was unplugged. Saved settings are safe in the keyboard.')});const mine=d=>d.collections.some(c=>c.usagePage===0xFF5A);hid.addEventListener('connect',e=>{if(!tr&&mine(e.device))open(e.device)});hid.getDevices().then(l=>{const d=l.find(mine);if(d&&!tr)open(d)})}
+$('leave').onclick=async()=>{await _r();const t=tr;_k();t?.dev?.close()};
+const _l=s=>say(['Saved in the keyboard','Not saved yet','Saving…','Saving failed. The previous settings are still in the keyboard.'][s],s===3);
+function _m(...ids){ids.forEach(i=>dirty.add(i));_n()}
+async function _n(){if(busy)return;busy=true;clearTimeout(saveT);say('Not saved yet');
+try{while(dirty.size&&dev){const l=_6(M,dirty);dirty.clear();for(const p of l)await dev.cmd(p)}_p()}
+catch(e){await _o(e)}finally{busy=false}}
+async function _o(e){if(!dev)return;dirty.clear();if(e.status===1){say(e.message+'. Settings were read again.',true);try{M=await _4(dev);_u()}catch{}}else say(e.message+'. The last change was not stored.',true)}
+function _p(){clearTimeout(saveT);saveT=setTimeout(_q,1500)}
+async function _q(){if(!dev||busy)return;try{_l(2);const s=await _8(dev);if(!dirty.size&&!busy)_l(s)}catch(e){await _o(e)}}
+async function _r(){if(!dev)return;clearTimeout(saveT);if(dirty.size)await _n();await _q()}
+addEventListener('visibilitychange',()=>{if(document.hidden&&dev&&$('state').textContent==='Not saved yet')_r()});
+function _s(){const b=$('board');b.replaceChildren();keyEl=_0.map((k,i)=>{const s=`left:${(k[1]+.15)/16.3*100}%;top:${(k[2]+.15)/6.55*100}%;width:${(k[3]-.07)/16.3*100}%;height:${(k[4]-.07)/6.55*100}%`;
+const e=el('button',{class:'key',style:s,onclick:ev=>{if(ev.shiftKey||ev.ctrlKey||_t){sel.has(i)?sel.delete(i):sel.add(i)}else sel=new Set([i]);_u()}},el('span'),el('small'),el('i'),el('b'));b.append(e);return e});
+const by=(...n)=>new Set(_0.flatMap((k,i)=>n.includes(k[0])?[i]:[]));
+$('pick').replaceChildren(...[['All keys',()=>new Set(keyEl.keys())],['WASD',()=>by('W','A','S','D')],['Arrows',()=>by('UP','LEFT','DOWN','RGHT')],['None',()=>new Set()]].map(([t,f])=>el('button',{onclick:()=>{sel=f();_u()}},t)),el('button',{id:'multi','aria-pressed':'false',onclick:e=>{_t=!_t;e.target.setAttribute('aria-pressed',_t)}},'Select several'));
+$('tabs').replaceChildren(...Object.entries(_i).map(([k,t])=>el('button',{role:'tab','data-t':k,onclick:()=>{tab=k;_u()}},t)));
+$('prof').replaceChildren(el('span',{class:'state'},'Profile'),...rng(0,3).map(p=>el('button',{'data-p':String(p),onclick:async()=>{try{while(busy)await new Promise(r=>setTimeout(r,5));await dev.cmd([0x28,p]);M.active=p;say('Not saved yet');_p();_u()}catch(e){await _o(e)}}},String(p+1))))}
+let _t=false;
+function _u(){if(!M)return;const q=pr(),used={};q.slot.forEach((s,n)=>{if(s.type){used[s.key]=n;if(s.type===1)used[s.key2]=n}});
+keyEl.forEach((e,i)=>{const[a,b,,c]=e.children;a.textContent=_d[i];b.textContent='';c.hidden=tab!=='light';
+if(tab==='press')b.textContent=(q.key[i].act/100).toFixed(1)+(q.key[i].press?' RT':'');if(tab==='map'){const v=q.map[layer][i];b.textContent=v?_f(v):layer?'·':'none'}if(tab==='light')c.style.background=_h(q[which][LED[i]]);if(tab==='adv')b.textContent=i in used?'Slot '+(used[i]+1):'';
+e.classList.toggle('sel',sel.has(i));e.setAttribute('aria-pressed',sel.has(i));e.setAttribute('aria-label',_d[i]+' '+b.textContent)});
+$('count').textContent=sel.size===1?_d[[...sel][0]]+' selected':sel.size?sel.size+' keys selected':'No key selected';
+for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===tab);for(const b of $('prof').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.p===M.active);
+$('panel').replaceChildren(..._11[tab](q,[...sel]))}
+const light=()=>keyEl.forEach((e,i)=>{const q=pr();if(tab==='press')e.children[1].textContent=(q.key[i].act/100).toFixed(1)+(q.key[i].press?' RT':'');if(tab==='light')e.children[3].style.background=_h(q[which][LED[i]])});
+let _v=0;function _w(name,v,min,max,fmt,set,dis){const id='r'+_v++,o=el('output',{},fmt(v)),r=el('input',{type:'range',id,min:String(min),max:String(max),disabled:!!dis,oninput:()=>{o.textContent=fmt(+r.value);set(+r.value);light()}});r.value=v;return el('div',{class:'row'},el('label',{for:id},name),r,o)}
+const _x=(name,on,set,dis)=>el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!on,disabled:!!dis,onchange:e=>set(e.target.checked)}),name);
+const _y=(name,opts,v,set)=>{const s=el('select',{'aria-label':name,onchange:()=>set(+s.value)},...opts.map(([k,t])=>el('option',{value:String(k)},t)));s.value=String(v);return s};
+const _z=(name,v,set)=>_y(name,[[0,'none'],..._g.slice(0,6).flatMap(g=>g[1].map(c=>[c,_f(c)]))],v,set),keyBox=(name,v,set)=>_y(name,_d.map((n,i)=>[i,n]),v,set);
+const _10=()=>[el('p',{},'Select one or more keys above.')];
+const _11={
+press(q,s){if(!s.length)return _10();const P=M.active,c=q.key[s[0]],mod=f=>v=>{s.forEach(i=>f(q.key[i],v));_m(...s.map(i=>`k:${P}:${i}`))},re=f=>v=>{mod(f)(v);_u()};
+return[el('h2',{},'Actuation and rapid trigger'),el('p',{},'For magnetic switches. Mechanical switches always act at their own contact point.'),_w('Actuation point',c.act,10,390,mm,mod((k,v)=>k.act=v)),
+_x('Rapid trigger',c.press,re((k,v)=>{k.press=v?30:0;k.rel=v?30:0;if(!v)k.cont=false})),
+...(c.press?[_w('Press distance',c.press,5,200,mm,mod((k,v)=>k.press=v)),_w('Release distance',c.rel||c.press,5,200,mm,mod((k,v)=>k.rel=v)),_x('Continuous: stay active until the key is fully up',c.cont,mod((k,v)=>k.cont=v))]:[]),
+_w('Debounce (all mechanical switches)',q.debounce,1,50,v=>v+' ms',v=>{q.debounce=v;_m(`d:${P}:0`)}),...(tr.sim?[_w('Virtual press of the selected keys',0,0,400,mm,v=>s.forEach(i=>tr.x.sim_key(i,v)))]:[])]},
+map(q,s){const P=M.active,set=c=>{s.forEach(i=>q.map[layer][i]=c);_m(...s.map(i=>`m:${P}:${layer}:${i}`));_u()};
+return[el('div',{class:'bar'},el('span',{class:'seg',role:'group','aria-label':'Layer'},...rng(0,3).map(l=>el('button',{'aria-pressed':String(l===layer),onclick:()=>{layer=l;_u()}},l?'Layer '+l:'Base layer')))),el('p',{},layer?'Keys marked · do the same as on the base layer. Reach this layer by holding a key assigned to it.':'Select keys above, then choose what they do. Layer keys only work on the base layer.'),
+...(s.length?[el('div',{class:'codes'},el('button',{onclick:()=>set(0)},layer?'Same as base layer':'Nothing'),el('button',{onclick:()=>{s.forEach(i=>q.map[layer][i]=layer?0:_14[i]);_m(...s.map(i=>`m:${P}:${layer}:${i}`));_u()}},'Reset to default')),..._g.filter((g,i)=>i!==6||!layer).flatMap(([t,l])=>[el('div',{class:'state'},t),el('div',{class:'codes'},...l.map(c=>el('button',{'aria-pressed':String(s.every(i=>q.map[layer][i]===c)),onclick:()=>set(c)},_f(c))))])]:_10())]},
+light(q,s){const P=M.active,f=q.fx,fx=()=>_m(`e:${P}:0`),L=s.map(i=>LED[i]);const col=el('input',{type:'color','aria-label':'Colour',value:L.length?_h(q[which][L[0]]):'#ffffff',disabled:!L.length,oninput:()=>{L.forEach(i=>q[which][i]=unhex(col.value));_m(...L.map(i=>`${which[0]}:${P}:${i}`));light()}});
+const out=[el('h2',{},'Effect'),el('div',{class:'bar'},...['Static','Breathing','Colour cycle','Wave','Reactive','Depth'].map((t,i)=>el('button',{'aria-pressed':String(f.effect===i),onclick:()=>{f.effect=i;fx();_u()}},t))),
+el('p',{},['Every key shows its own colour.','All colours fade in and out.','All keys run through the rainbow together.','A rainbow moves across the keyboard.','Keys change to their pressed colour, then fade back.','Keys blend to their pressed colour the deeper you press.'][f.effect]),_w('Brightness',f.bright,0,255,v=>Math.round(v/2.55)+' %',v=>{f.bright=v;fx()}),_w('Speed',f.speed,0,255,v=>Math.round(v/2.55)+' %',v=>{f.speed=v;fx()},!f.effect||f.effect===5),
+el('h2',{},'Selected keys'),el('div',{class:'bar'},el('span',{class:'seg'},...[['base','Normal colour'],['hit','Pressed colour']].map(([k,t])=>el('button',{'aria-pressed':String(which===k),onclick:()=>{which=k;_u()}},t))),col,_x('Always show the normal colour, ignore the effect',L.length&&q.fixed[L[0]],v=>{L.forEach(i=>q.fixed[i]=+v);_m(...L.map(i=>`f:${P}:${i}`))},!L.length))];
+if(DG){const g=DG.p[DG.active],send=async p=>{try{await dev.cmd(p,true);say('Not saved yet');clearTimeout(_12);_12=setTimeout(async()=>{try{_l(await _8(dev,true))}catch(e){_o(e)}},1500)}catch(e){_o(e)}},c=el('input',{type:'color','aria-label':'Dongle colour',value:_h(g.base),oninput:()=>{g.base=unhex(c.value);send([2,DG.active,0,0,1,...g.base])}}),e=()=>send([3,DG.active,g.fx.effect,g.fx.bright,g.fx.speed]);
+out.push(el('h2',{},'Dongle light'),el('div',{class:'bar'},c,_y('Dongle effect',[[0,'Static'],[1,'Breathing'],[2,'Colour cycle']],g.fx.effect,v=>{g.fx.effect=v;e()})),_w('Dongle brightness',g.fx.bright,0,255,v=>Math.round(v/2.55)+' %',v=>{g.fx.bright=v;e()}))}
+return out},
+adv(q,s){const P=M.active,put=n=>{_m(`s:${P}:${n}`);_u()},free=q.slot.findIndex(x=>!x.type),out=[el('h2',{},'Advanced keys'),el('p',{},'Up to 16 per profile. Select a key above, then add a function. For SOCD, select two keys.')];
+const add=(type,o)=>()=>{q.slot[free]={type,key:s[0]??0,key2:0,socd:0,code:[0,0,0,0],dks:[0,0,0,0],bottom:350,tap:200,...o};put(free)};const c0=q.map[0][s[0]]<256?q.map[0][s[0]]:0;
+out.push(el('div',{class:'bar'},el('button',{disabled:free<0||s.length!==2,onclick:add(1,{key2:s[1]})},'SOCD (opposite keys)'),el('button',{disabled:free<0||s.length!==1,onclick:add(2,{code:[c0,0,0,0],dks:[1|2<<6,0,0,0]})},'DKS (several actions)'),el('button',{disabled:free<0||s.length!==1,onclick:add(3,{code:[c0,0xE1,0,0]})},'Tap / hold'),el('button',{disabled:free<0||s.length!==1,onclick:add(4,{})},'Toggle')));
+q.slot.forEach((a,n)=>{if(!a.type)return;const del=el('button',{onclick:()=>{a.type=0;put(n)}},'Remove'),head=t=>el('div',{class:'bar'},el('strong',{},`${n+1}. ${t}`),el('span',{class:'grow'}),del),box=el('div',{class:'slot'});
+if(a.type===1){const bad=el('span',{class:'bad'});const kb=(f,l)=>keyBox(l,a[f],v=>{const o=a[f==='key'?'key2':'key'];if(v===o){bad.textContent='Choose two different keys.';return}a[f]=v;put(n)});box.append(head('SOCD'),el('div',{class:'bar'},kb('key','First key'),kb('key2','Second key'),_y('When both are pressed',[[0,'Last pressed wins'],[1,'Neither'],[2,'First key wins'],[3,'Second key wins'],[4,'Deeper key wins']],a.socd,v=>{a.socd=v;put(n)}),bad))}
+if(a.type===2){const ev=['Press','Reach bottom','Leave bottom','Release'];box.append(head('DKS on '+_d[a.key]),el('div',{style:'overflow-x:auto'},el('table',{},el('tr',{},el('th',{},'Key'),...ev.map(t=>el('th',{},t))),...[0,1,2,3].map(j=>el('tr',{},el('td',{},_z('Key '+(j+1),a.code[j],v=>{a.code[j]=v;put(n)})),...ev.map((t,e)=>el('td',{},_y(`${t}, key ${j+1}`,e<3?[[0,'–'],[1,'down'],[2,'up']]:[[0,'–'],[2,'up'],[1,'tap']],a.dks[j]>>2*e&3,v=>{a.dks[j]=a.dks[j]&~(3<<2*e)|v<<2*e;put(n)}))))))),_w('Bottom point',a.bottom,100,400,mm,v=>{a.bottom=v;_m(`s:${P}:${n}`)}))}
+if(a.type===3)box.append(head('Tap / hold on '+_d[a.key]),el('div',{class:'bar'},'Tap',_z('Tap',a.code[0],v=>{a.code[0]=v;put(n)}),'Hold',_z('Hold',a.code[1],v=>{a.code[1]=v;put(n)})),_w('Counts as hold after',a.tap,50,600,v=>v+' ms',v=>{a.tap=v;_m(`s:${P}:${n}`)}));
+if(a.type===4)box.append(head('Toggle on '+_d[a.key]),el('p',{},'One press holds the key down, the next one releases it.'));out.push(box)});return out},
+dev(){const f=el('input',{type:'file',accept:'.json',hidden:true,onchange:async()=>{try{const d=JSON.parse(await f.files[0].text());if(d.format!=='hybrid-keyboard-1'||d.p?.length!==NP)throw Error('This is not a settings file for this keyboard.');const m={active:M.active,p:d.p},l=_6(m,_7());if(!l.every(p=>p.length<=64&&p.every(b=>Number.isInteger(b)&&b>=0&&b<256)))throw Error('The file is damaged.');M=m;_m(..._7());_u()}catch(e){say(e.message,true)}}});
+let armed=false;const reset=el('button',{onclick:async()=>{if(!armed){armed=true;reset.textContent='Click again to reset keys of profile '+(M.active+1);return}try{await dev.cmd([0x29,M.active]);M=await _4(dev);_p();_u()}catch(e){_o(e)}}},'Reset keys of this profile');
+const bat=el('p',{},'');power(dev).then(b=>{if(b)bat.textContent=`Battery: ${(b.mv/1000).toFixed(2)} V, about ${charge(b.mv)} %${b.charging?', charging':b.usb?', on USB power':b.low?', low: lights are off':''}`}).catch(()=>{});
+const pmsg=el('p',{role:'status'},'Gives the keyboard and the dongle a new shared key. A dongle paired before stops working with this keyboard.'),pbtn=el('button',{onclick:async()=>{pbtn.disabled=true;let g;try{
+if(tr.sim)g=tr.dongle();else{const is=d=>d.collections.some(c=>c.usagePage===0xFF5A&&c.usage===2);const h=(await hid.getDevices()).find(is)||(await hid.requestDevice({filters:[{usagePage:0xFF5A,usage:2}]}))[0];if(!h)throw Error('No dongle selected.');g=await _b(h)}
+const t=tr;await _9(dev,new _3(g),{ask(){pmsg.textContent='Now press the button on the dongle.';if(t.sim)setTimeout(()=>t.x.sim_button(),1500)}});pmsg.textContent='Paired. Unplug the cable to use the keyboard wirelessly.'}catch(e){pmsg.textContent=e.message||String(e)}finally{await g?.dev?.close().catch(()=>{});pbtn.disabled=false}}},'Pair dongle');
+return[el('h2',{},'Device'),bat,el('p',{},'Changes are saved in the keyboard automatically, about two seconds after the last one. Nothing is kept on this computer. A backup file is optional.'),el('div',{class:'bar'},el('button',{onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({format:'hybrid-keyboard-1',p:M.p})],{type:'application/json'})),download:'keyboard-settings.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}},'Save backup file'),el('button',{onclick:()=>f.click()},'Load backup file'),f,reset),...(tr.sim?[el('div',{class:'bar'},el('button',{onclick:async()=>{const t=tr;clearTimeout(saveT);t.reboot();await _j(t)}},'Unplug and replug the virtual keyboard'))]:[]),...(tr.remote?[]:[el('h2',{},'Wireless dongle'),el('p',{},'Keep the keyboard on its cable and plug the dongle into this computer.'),pmsg,el('div',{class:'bar'},pbtn)])]}};
+const charge=mv=>{const c=[[3300,0],[3600,10],[3700,25],[3800,45],[3900,62],[4000,78],[4150,100]];if(mv<=3300)return 0;for(let i=1;i<c.length;i++)if(mv<=c[i][0]){const[a,p]=c[i-1],[b,q]=c[i];return Math.round(p+(q-p)*(mv-a)/(b-a))}return 100};
+let _12;
+async function _13(){clearTimeout(liveT);if(!dev)return;const d=dev;let gap=40;
+try{if(tr.sim)tr.x.sim_run(gap);if(tab==='press'&&!document.hidden&&!dirty.size&&!busy){for(let a=0;a<NK;a+=30){const n=Math.min(30,NK-a),r=await d.cmd([0x2D,a,n]);for(let k=0;k<n;k++){const e=keyEl[a+k];e.children[2].style.width=r[2*k]/2+'%';e.classList.toggle('down',!!(r[2*k+1]&128));e.title=['No switch, or not pressed yet','Magnetic switch','Mechanical switch'][r[2*k+1]&3]}}}
+else if(tr.sim&&tab==='light'){const l=tr.leds();keyEl.forEach((e,i)=>{const k=3*LED[i],g=v=>Math.round(255*Math.sqrt(v/255));e.style.boxShadow=`0 0 .7cqw .25cqw rgb(${g(l[k+1])} ${g(l[k])} ${g(l[k+2])})`})}if(tab!=='light')keyEl.forEach(e=>e.style.boxShadow='')
+}catch(e){if(dev===d&&e.status===2){say('The keyboard is not reachable. Trying again…',true);gap=1000}}
+if(dev===d)liveT=setTimeout(_13,gap)}
+const _14=[0x29,0x3A,0x3B,0x3C,0x3D,0x3E,0x3F,0x40,0x41,0x42,0x43,0x44,0x45,0x4C,0x35,0x1E,0x1F,0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x2D,0x2E,0x2A,0x4A,0x2B,0x14,0x1A,8,0x15,0x17,0x1C,0x18,0xC,0x12,0x13,0x2F,0x30,0x28,0x4B,0x39,4,0x16,7,9,0xA,0xB,0xD,0xE,0xF,0x33,0x34,0x32,0x4E,0xE1,0x64,0x1D,0x1B,6,0x19,5,0x11,0x10,0x36,0x37,0x38,0xE5,0x52,0x4D,0xE0,0xE3,0xE2,0x2C,0xE6,0xF001,0xE4,0x50,0x51,0x4F];
+if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let _15;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_15=e;$('install').hidden=false});$('install').onclick=async()=>{await _15.prompt();$('install').hidden=true};
+</script></body></html>
